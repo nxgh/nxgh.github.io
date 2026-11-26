@@ -1,17 +1,32 @@
- 
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN" data-theme="dark">
 <head>
-  <meta charset="utf-8">
-  <title>404 Not Found</title>
-  <script type="text/javascript"> 
-    var segmentCount = 0; 
-    var l = window.location; 
-    l.replace(l.protocol + '//' + l.hostname + (l.port ? ':' + l.port : '') + l.pathname.split('/').slice(0, 1 + segmentCount).join('/') + '/?p=/' + l.pathname.slice(1).split('/').slice(segmentCount).join('/').replace(/&/g, '~and~') + (l.search ? '&q=' + l.search.slice(1).replace(/&/g, '~and~') : '') + l.hash); 
-  </script> 
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>流放之路 2 · 剧情流程</title>
+<meta name="description" content="流放之路 2 主线剧情流程速览：按章节整理地图节点、Boss、任务奖励与赛季内容，支持简繁切换与进度勾选。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0c10'/%3E%3Ctext x='16' y='22.5' font-family='Georgia,serif' font-size='17' text-anchor='middle' fill='%23cfae6d'%3E%E2%85%A1%3C/text%3E%3C/svg%3E">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#08090b">
+<script>
+(function () {
+  try {
+    var saved = JSON.parse(localStorage.getItem('poe2-story-settings-v1') || '{}') || {};
+    var light = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+    var theme = (saved.theme === 'light' || saved.theme === 'dark') ? saved.theme : (light ? 'light' : 'dark');
+    document.documentElement.setAttribute('data-theme', theme);
+  } catch (e) {
+    document.documentElement.setAttribute('data-theme', 'dark');
+  }
+})();
+</script>
+  <script type="module" crossorigin src="./assets/index-DDCafW7N.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-C7P5g2Ur.css">
 </head>
-<body>
+<body id="top">
+<div id="root"></div>
+<noscript>
+  <div class="noscript">需要启用 JavaScript 才能加载剧情数据并展示流程。</div>
+</noscript>
 </body>
 </html>
-
- 
