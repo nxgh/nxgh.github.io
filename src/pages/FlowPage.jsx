@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CheckIcon } from "../components/Icons.jsx";
+import VideoBlock from "../components/VideoBlock.jsx";
+import { VIDEO_ENABLED } from "../lib/video.js";
 import {
   chapters,
   chapterLabel,
@@ -108,6 +110,7 @@ function FlowDetail({ t, lang, entry, done, onToggle, onOpenList, onPrev, onNext
       </header>
 
       <div className="flow-detail-body">
+        <VideoBlock key={node.id} node={node} t={t} label={name} initialOpen />
         {summary ? <p className="flow-summary">{summary}</p> : null}
         {steps.length ? (
           <section className="flow-steps">
@@ -245,7 +248,7 @@ export default function FlowPage({ t, lang, doneIds, next, initialChapterKey, on
         <div className="flow-head-copy">
           <p className="flow-kicker">{t("flowKicker")}</p>
           <h1>{t("flowTitle")}</h1>
-          <p className="flow-hint">{t("flowHint")}</p>
+          <p className="flow-hint">{t(VIDEO_ENABLED ? "flowHint" : "flowHintNoVideo")}</p>
         </div>
         <div className="flow-chapters" role="tablist" aria-label={t("tabsAria")}>
           {chapters.map((item) => {
