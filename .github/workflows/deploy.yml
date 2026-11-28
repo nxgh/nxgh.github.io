@@ -32,6 +32,9 @@ jobs:
 
       - name: Build
         run: npm run build
+        env:
+          # 线上版本不带实机片段：视频约 290 MB，不入库，Pages 上也不托管
+          VITE_VIDEO_ENABLED: "0"
 
       - name: Add Pages files
         run: |
