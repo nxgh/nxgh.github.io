@@ -9,6 +9,8 @@ import SiteFooter from "./components/SiteFooter.jsx";
 import TopBar from "./components/TopBar.jsx";
 import ToTop from "./components/ToTop.jsx";
 import FlowPage from "./pages/FlowPage.jsx";
+import RegexPage from "./pages/RegexPage.jsx";
+import TreePage from "./pages/TreePage.jsx";
 import { translate } from "./lib/i18n.js";
 import {
   chapters,
@@ -28,7 +30,11 @@ function initialTheme() {
 }
 
 function readRoute() {
-  return String(window.location.hash || "").indexOf("#/flow") === 0 ? "flow" : "list";
+  const hash = String(window.location.hash || "");
+  if (hash.indexOf("#/flow") === 0) return "flow";
+  if (hash.indexOf("#/passive-skill-tree") === 0 || hash.indexOf("#/tree") === 0) return "tree";
+  if (hash.indexOf("#/regex") === 0) return "regex";
+  return "list";
 }
 
 export default function App() {
@@ -127,7 +133,13 @@ export default function App() {
   }, [route]);
 
   const navigate = useCallback((target) => {
-    window.location.hash = target === "flow" ? "#/flow" : "#/list";
+    window.location.hash = target === "flow"
+      ? "#/flow"
+      : target === "tree"
+        ? "#/passive-skill-tree"
+        : target === "regex"
+          ? "#/regex"
+          : "#/list";
   }, []);
 
   /* ---------- 持久化 ---------- */
@@ -334,6 +346,7 @@ export default function App() {
         {t("skipToContent")}
       </a>
 
+      {route !== "tree" ? (
       <TopBar
         t={t}
         lang={lang}
@@ -347,9 +360,14 @@ export default function App() {
         onThemeToggle={() => setTheme((prev) => (prev === "dark" ? "light" : "dark"))}
         route={route}
         onNavigate={navigate}
-      />
+        />
+      ) : null}
 
-      {route === "flow" ? (
+      {route === "tree" ? (
+        <TreePage />
+      ) : route === "regex" ? (
+        <RegexPage />
+      ) : route === "flow" ? (
         <FlowPage
           t={t}
           lang={lang}

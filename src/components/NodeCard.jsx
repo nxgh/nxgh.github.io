@@ -1,5 +1,4 @@
 import Highlight from "./Highlight.jsx";
-import VideoBlock from "./VideoBlock.jsx";
 import { CheckIcon } from "./Icons.jsx";
 import {
   getRewards,
@@ -70,7 +69,6 @@ export default function NodeCard({ node, order, lang, t, query, done, showSteps,
             <Highlight text={summary} query={query} />
           </p>
         ) : null}
-        <VideoBlock node={node} t={t} label={map} />
         {steps.length ? (
           <ol className="steps">
             {steps.map((step, position) => (

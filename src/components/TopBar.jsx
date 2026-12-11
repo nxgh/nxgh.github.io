@@ -46,6 +46,22 @@ export default function TopBar({
           >
             {t("navFlow")}
           </button>
+          <button
+            type="button"
+            className={"view-btn" + (route === "tree" ? " is-active" : "")}
+            aria-current={route === "tree" ? "page" : undefined}
+            onClick={() => onNavigate("tree")}
+          >
+            {t("navTree")}
+          </button>
+          <button
+            type="button"
+            className={"view-btn" + (route === "regex" ? " is-active" : "")}
+            aria-current={route === "regex" ? "page" : undefined}
+            onClick={() => onNavigate("regex")}
+          >
+            {t("navRegex")}
+          </button>
         </nav>
 
         <div className={"search" + (query ? " has-value" : "")} role="search">
