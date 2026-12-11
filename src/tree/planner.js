@@ -54,11 +54,12 @@
       str: '力量', dex: '敏捷', int: '智慧',
       shareLabel: '构筑代码（含职业、升华、加点、属性选择与珠宝模拟）：',
       exportCode: '导出并复制', importCode: '导入代码', copyUrl: '复制链接',
-      noAsc: '不选升华', searchPh: '中/英搜索天赋或词缀 (/)',
+      noAsc: '不选升华', searchPh: '搜索天赋 / 词缀',
       sidebarTitle: '珠宝与属性',
       leftPanelTitle: '方案与分享',
       shortcutTitle: '快捷键与操作说明 ▾',
       deckClass: '职业', deckWeapon: '武器组', deckSearch: '检索',
+      themeTitle: '统一配色',
       ws1: '组1', ws2: '组2', clearWs: '清组',
       deckFlags: '显示', deckActions: '操作', deckView: '视图',
       sharePh: '点击「导出并复制」生成构筑代码，或粘贴代码后点击「导入代码」',
@@ -83,11 +84,12 @@
       str: 'Strength', dex: 'Dexterity', int: 'Intelligence',
       shareLabel: 'Build code (class, ascendancy, passives, attributes & jewel radii):',
       exportCode: 'Export & Copy', importCode: 'Import Code', copyUrl: 'Copy URL',
-      noAsc: 'No Ascendancy', searchPh: 'Search ZH/EN nodes or stats (/)',
+      noAsc: 'No Ascendancy', searchPh: 'Search nodes / stats',
       sidebarTitle: 'Jewels & Stats',
       leftPanelTitle: 'Builds & Share',
       shortcutTitle: 'Shortcuts & Controls ▾',
       deckClass: 'Class', deckWeapon: 'Weapon Set', deckSearch: 'Search',
+      themeTitle: 'Theme',
       ws1: 'WS1', ws2: 'WS2', clearWs: 'Clear',
       deckFlags: 'Display', deckActions: 'Actions', deckView: 'View',
       sharePh: 'Click "Export & Copy" to generate a build code, or paste one and hit "Import Code"',
@@ -126,6 +128,156 @@
     dirty: false,
     savedBuilds: [],
   };
+
+  // ---- 统一配色（背景 + 控件），持久化到 localStorage ----
+  const THEME_KEY = 'poe2_tree_theme_v1';
+  const THEME_DEFAULTS = {
+    bg: '#080b10', surface: '#121a24', ink: '#e7eef7',
+    accent: '#3ddbd9', accent2: '#2a7cff',
+  };
+  const THEME_PRESETS = [
+    { name: '深夜青', bg: '#080b10', surface: '#121a24', ink: '#e7eef7', accent: '#3ddbd9', accent2: '#2a7cff' },
+    { name: '纸面墨', bg: '#ded7c6', surface: '#efe9db', ink: '#16130f', accent: '#b6d900', accent2: '#0f5f58' },
+    { name: '霓虹紫', bg: '#07030d', surface: '#150c22', ink: '#f2e9ff', accent: '#ff2d78', accent2: '#00e5ff' },
+    { name: '终端绿', bg: '#080d08', surface: '#111a11', ink: '#d8f5d0', accent: '#8ce06c', accent2: '#f0b429' },
+    { name: '蓝图纸', bg: '#0b1725', surface: '#13263a', ink: '#dce9f7', accent: '#7fb8ff', accent2: '#ffd166' },
+  ];
+  let themeCanvas = { a: '#0f141c', b: '#07090d' };
+  const TP_DARK = {
+    edge: '#2d3745', ring: '#25303d', backing: '#0f141b', strokeDim: '#465466',
+    fillSmall: '#1b232e', fillNotable: '#2c3747', fillSocket: '#173644', stroke: '#536275',
+  };
+  const TP_LIGHT = {
+    edge: '#bcb19a', ring: '#c9bfa9', backing: '#241f18', strokeDim: '#6b6353',
+    fillSmall: '#3a342a', fillNotable: '#4a4235', fillSocket: '#254045', stroke: '#5c5344',
+  };
+  let TP = { ...TP_DARK };
+
+  function hexLum(hex) {
+    const n = parseInt(String(hex).slice(1), 16);
+    const ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
+      const x = v / 255;
+      return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+  }
+
+  function mixHex(a, b, t) {
+    const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
+    const ch = [16, 8, 0].map((sh) => {
+      const va = (pa >> sh) & 255, vb = (pb >> sh) & 255;
+      return Math.round(va + (vb - va) * t);
+    });
+    return '#' + ch.map((v) => v.toString(16).padStart(2, '0')).join('');
+  }
+
+  function loadTheme() {
+    try {
+      const raw = window.localStorage.getItem(THEME_KEY);
+      if (!raw) return { ...THEME_DEFAULTS };
+      return { ...THEME_DEFAULTS, ...JSON.parse(raw) };
+    } catch {
+      return { ...THEME_DEFAULTS };
+    }
+  }
+
+  function themeFieldMap() {
+    return {
+      bg: { input: 'th-bg', code: 'th-bg-v' },
+      surface: { input: 'th-surface', code: 'th-surface-v' },
+      ink: { input: 'th-ink', code: 'th-ink-v' },
+      accent: { input: 'th-accent', code: 'th-accent-v' },
+      accent2: { input: 'th-accent2', code: 'th-accent2-v' },
+    };
+  }
+
+  function applyTheme(theme, persist = true) {
+    const t = { ...THEME_DEFAULTS, ...theme };
+    const root = document.documentElement.style;
+    root.setProperty('--bg', t.bg);
+    root.setProperty('--surface', t.surface);
+    root.setProperty('--ink', t.ink);
+    root.setProperty('--accent', t.accent);
+    root.setProperty('--accent-2', t.accent2);
+    root.setProperty('--on-accent', hexLum(t.accent) > 0.5 ? '#0a0a0c' : '#ffffff');
+    themeCanvas = { a: mixHex(t.bg, t.surface, 0.38), b: t.bg };
+    TP = hexLum(t.bg) > 0.45 ? { ...TP_LIGHT } : { ...TP_DARK };
+
+    const map = themeFieldMap();
+    for (const [key, refs] of Object.entries(map)) {
+      const input = document.getElementById(refs.input);
+      const code = document.getElementById(refs.code);
+      if (input) input.value = t[key];
+      if (code) code.textContent = t[key];
+    }
+    document.querySelectorAll('#th-presets button').forEach((btn) => {
+      const p = THEME_PRESETS[Number(btn.dataset.idx)];
+      btn.classList.toggle('on', !!p && p.bg === t.bg && p.surface === t.surface && p.accent === t.accent);
+    });
+
+    if (persist) {
+      try { window.localStorage.setItem(THEME_KEY, JSON.stringify(t)); } catch {}
+    }
+    if (typeof requestDraw === 'function') requestDraw();
+  }
+
+  function buildThemePresets() {
+    const box = document.getElementById('th-presets');
+    if (!box || box.childElementCount) return;
+    THEME_PRESETS.forEach((p, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.idx = String(i);
+      btn.title = p.name;
+      btn.style.setProperty('--p-bg', p.bg);
+      btn.style.setProperty('--p-surf', p.surface);
+      btn.style.setProperty('--p-ac', p.accent);
+      btn.innerHTML = '<i></i><em></em>';
+      box.appendChild(btn);
+    });
+  }
+
+  function initThemeUI() {
+    buildThemePresets();
+    const current = loadTheme();
+    applyTheme(current, false);
+
+    const map = themeFieldMap();
+    for (const [key, refs] of Object.entries(map)) {
+      const input = document.getElementById(refs.input);
+      if (!input) continue;
+      input.addEventListener('input', () => {
+        const next = {};
+        for (const [k, r] of Object.entries(themeFieldMap())) {
+          const el = document.getElementById(r.input);
+          if (el) next[k] = el.value;
+        }
+        applyTheme(next, true);
+      });
+    }
+
+    document.getElementById('th-presets')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-idx]');
+      if (!btn) return;
+      applyTheme(THEME_PRESETS[Number(btn.dataset.idx)], true);
+    });
+    document.getElementById('th-reset')?.addEventListener('click', () => applyTheme(THEME_DEFAULTS, true));
+
+    const card = document.getElementById('theme-card');
+    const body = document.getElementById('theme-body');
+    const toggle = document.getElementById('theme-toggle');
+    const icon = document.getElementById('btn-theme');
+    const setOpen = (open) => {
+      if (!card || !body) return;
+      card.classList.toggle('open', open);
+      body.hidden = !open;
+      toggle?.setAttribute('aria-expanded', open ? 'true' : 'false');
+      icon?.classList.toggle('on', open);
+    };
+    setOpen(false);
+    toggle?.addEventListener('click', () => setOpen(body.hidden));
+    icon?.addEventListener('click', () => setOpen(body.hidden));
+  }
 
   // Safe localStorage wrapper (works on file:// & http://, never crashes in sandboxed iframes)
   const STORAGE_KEY = 'poe2_10_bilingual_builds_v1';
@@ -749,34 +901,57 @@
     requestDraw();
   }
 
-  function deckHeight() {
-    const deck = document.getElementById('control-deck');
-    return deck ? deck.getBoundingClientRect().height : 0;
+  function elHeight(id) {
+    const el = document.getElementById(id);
+    return el ? el.getBoundingClientRect().height : 0;
+  }
+
+  // 顶部第二行（职业/武器组）的底边，作为左侧面板的起点
+  function hudBottom() {
+    const row = document.getElementById('float-row');
+    const bar = document.getElementById('map-hud');
+    const target = row || bar;
+    return target ? target.getBoundingClientRect().bottom : 96;
   }
 
   function syncLeftPanelTop() {
-    const hud = document.getElementById('map-hud');
     const lp = document.getElementById('left-panel');
-    if (!hud || !lp) return;
-    const topPx = Math.round(hud.getBoundingClientRect().bottom + 10);
+    if (!lp) return;
+    const topPx = Math.round(hudBottom() + 10);
     lp.style.top = topPx + 'px';
-    lp.style.maxHeight = `calc(100vh - ${topPx + deckHeight() + 28}px)`;
+    lp.style.maxHeight = `calc(100vh - ${topPx + elHeight('flag-bar') + 26}px)`;
   }
 
   function layoutOffsets() {
     const lp = document.getElementById('left-panel');
     const padLeft = (lp && !lp.classList.contains('collapsed')) ? (lp.getBoundingClientRect().width + 20) : 52;
     const padRight = document.body.classList.contains('sidebar-collapsed') ? 52 : 312;
-    const topPad = (document.getElementById('map-hud')?.getBoundingClientRect().height || 120) + 18;
-    const botPad = deckHeight() + 16;
+    const topPad = Math.round(hudBottom() + 12);
+    const botPad = elHeight('flag-bar') + 18;
     return { padLeft, padRight, topPad, botPad, hudH: topPad };
+  }
+
+  let treeBoundsCache = null;
+  function treeBounds() {
+    if (treeBoundsCache) return treeBoundsCache;
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const n of nodesById.values()) {
+      if (n.x == null || n.y == null) continue;
+      if (n.x < minX) minX = n.x;
+      if (n.x > maxX) maxX = n.x;
+      if (n.y < minY) minY = n.y;
+      if (n.y > maxY) maxY = n.y;
+    }
+    if (!Number.isFinite(minX)) return DATA.bounds;
+    treeBoundsCache = { minX, maxX, minY, maxY };
+    return treeBoundsCache;
   }
 
   function fitMainTree(animate = false) {
     state.viewingAsc = false;
     updateJumpAscBtn();
     syncLeftPanelTop();
-    const b = DATA.bounds;
+    const b = treeBounds();
     const bw = b.maxX - b.minX;
     const bh = b.maxY - b.minY;
     const { padLeft, padRight, topPad, botPad } = layoutOffsets();
@@ -880,13 +1055,13 @@
     if (camAnim) camAnim(now || performance.now());
 
     ctx.setTransform(camera.dpr, 0, 0, camera.dpr, 0, 0);
-    ctx.fillStyle = '#090c10';
+    ctx.fillStyle = themeCanvas.b;
     ctx.fillRect(0, 0, camera.w, camera.h);
 
     // Subtle radial vignette backdrop
     const bgGrad = ctx.createRadialGradient(camera.w * 0.5, camera.h * 0.5, 80, camera.w * 0.5, camera.h * 0.5, Math.max(camera.w, camera.h) * 0.72);
-    bgGrad.addColorStop(0, '#0f141c');
-    bgGrad.addColorStop(1, '#07090d');
+    bgGrad.addColorStop(0, themeCanvas.a);
+    bgGrad.addColorStop(1, themeCanvas.b);
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, camera.w, camera.h);
 
@@ -916,7 +1091,7 @@
       } else {
         ctx.beginPath();
         ctx.arc(0, 0, 1480, 0, Math.PI * 2);
-        ctx.strokeStyle = '#25303d';
+        ctx.strokeStyle = TP.ring;
         ctx.lineWidth = 36;
         ctx.stroke();
       }
@@ -979,7 +1154,7 @@
       if (!inView(a.x, a.y, 1200) && !inView(b.x, b.y, 1200)) continue;
       traceEdge(e);
     }
-    ctx.strokeStyle = '#2d3745';
+    ctx.strokeStyle = TP.edge;
     ctx.lineWidth = Math.max(9, 0.9 / camera.scale);
     ctx.lineCap = 'round';
     ctx.stroke();
@@ -1174,7 +1349,7 @@
           // Dark backing circle
           ctx.beginPath();
           ctx.arc(n.x, n.y, r * 0.94, 0, Math.PI * 2);
-          ctx.fillStyle = wsSet ? hexAlpha(wsColor, 0.22) : isAlloc ? '#1d1810' : '#0f141b';
+          ctx.fillStyle = wsSet ? hexAlpha(wsColor, 0.22) : isAlloc ? '#1d1810' : TP.backing;
           ctx.fill();
 
           if (iconImg && iconRect && n.k !== 'socket') {
@@ -1194,7 +1369,7 @@
           } else {
             ctx.beginPath();
             ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
-            ctx.strokeStyle = wsColor || (isAlloc ? ALLOC_GOLD : '#465466');
+            ctx.strokeStyle = wsColor || (isAlloc ? ALLOC_GOLD : TP.strokeDim);
             ctx.lineWidth = 8;
             ctx.stroke();
           }
@@ -1207,12 +1382,12 @@
             : isAlloc
               ? ALLOC_GOLD
               : n.k === 'keystone' ? '#8c6b2e'
-              : n.k === 'socket' ? '#173644'
-              : n.k === 'notable' ? '#2c3747'
-              : '#1b232e';
+              : n.k === 'socket' ? TP.fillSocket
+              : n.k === 'notable' ? TP.fillNotable
+              : TP.fillSmall;
           ctx.fill();
           if (n.k !== 'small' || isAlloc) {
-            ctx.strokeStyle = wsColor ? hexAlpha(wsColor, 0.95) : isAlloc ? '#ffe094' : n.k === 'socket' ? CYAN : n.k === 'keystone' ? '#d9a745' : '#536275';
+            ctx.strokeStyle = wsColor ? hexAlpha(wsColor, 0.95) : isAlloc ? '#ffe094' : n.k === 'socket' ? CYAN : n.k === 'keystone' ? '#d9a745' : TP.stroke;
             ctx.lineWidth = n.k === 'small' ? 7 : 10;
             ctx.stroke();
           }
@@ -2751,6 +2926,17 @@
     fitMainTree(false);
   }
 
+  initThemeUI();
   applyLanguage();
   document.getElementById('map-status').hidden = true;
+
+  // 首帧样式可能尚未生效，布局测量会偏差；等一帧后再校准一次
+  requestAnimationFrame(() => {
+    syncLeftPanelTop();
+    fitMainTree(false);
+    window.setTimeout(() => {
+      syncLeftPanelTop();
+      fitMainTree(false);
+    }, 220);
+  });
 })();

@@ -11,30 +11,99 @@
 <body>
   <canvas id="tree-canvas" aria-label="PoE2 1.0 双语天赋树与珠宝范围模拟器"></canvas>
 
-  <!-- Brand slab: title / language / live readout -->
-  <header class="surface brand-slab" id="map-hud">
-    <div class="bs-head">
-      <div class="bs-id">
-        <h1 id="app-title">PoE2 1.0 天赋模拟器</h1>
-        <span class="ver-badge">1.0.0</span>
-      </div>
+  <!-- 布局 A：顶部胶囊带 -->
+  <header class="surface top-bar" id="map-hud">
+    <div class="tb-mark">Ⅱ</div>
+    <div class="tb-id">
+      <h1 id="app-title">PoE2 1.0 天赋模拟器</h1>
+      <span class="tb-ver">1.0.0</span>
+    </div>
+
+    <div class="metrics" id="metrics">
+      <span class="chip ac"><em data-i18n="pts">天赋</em><b id="m-pts">0</b><i>/123</i></span>
+      <span class="chip ac"><em data-i18n="ascPts">升华</em><b id="m-asc-pts">0</b><i>/8</i></span>
+      <span class="chip w1"><em data-i18n="ws1">组1</em><b id="m-ws1">0</b><i>/24</i></span>
+      <span class="chip w2"><em data-i18n="ws2">组2</em><b id="m-ws2">0</b><i>/24</i></span>
+      <span class="chip"><em data-i18n="jewels">珠宝</em><b id="m-jewels">0</b></span>
+    </div>
+
+    <div class="tb-right">
       <div class="seg" id="lang-seg" role="group" aria-label="语言切换">
         <button type="button" data-lang="zh" class="active" title="快捷键 1">中</button>
         <button type="button" data-lang="en" title="快捷键 2">EN</button>
       </div>
-    </div>
-
-    <div class="metrics" id="metrics">
-      <span class="metric-cell gold-metric"><em data-i18n="pts">天赋</em><b id="m-pts">0</b><i>/123</i></span>
-      <span class="metric-cell gold-metric"><em data-i18n="ascPts">升华</em><b id="m-asc-pts">0</b><i>/8</i></span>
-      <span class="metric-cell ws1-metric"><em>组1</em><b id="m-ws1">0</b><i>/24</i></span>
-      <span class="metric-cell ws2-metric"><em>组2</em><b id="m-ws2">0</b><i>/24</i></span>
-      <span class="metric-cell cyan-metric"><em data-i18n="jewels">珠宝</em><b id="m-jewels">0</b><i></i></span>
-      <span class="metric-cell"><em data-i18n="fromNothing">从无到有</em><b id="m-fn">0</b><i></i></span>
-      <span class="metric-cell"><em data-i18n="covered">覆盖核心</em><b id="m-cov">0</b><i></i></span>
-      <span class="metric-cell"><em data-i18n="overlaps">重叠</em><b id="m-ov">0</b><i></i></span>
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input id="search-input" class="search-input" type="text" placeholder="搜索天赋 / 词缀" autocomplete="off">
+        <span id="search-count" class="search-count" hidden></span>
+        <button type="button" id="search-clear" class="search-clear" title="清除搜索" hidden>×</button>
+      </div>
+      <button type="button" id="btn-theme" class="tb-icon" title="统一配色" aria-expanded="false">◧</button>
     </div>
   </header>
+
+  <!-- 第二行浮动簇 -->
+  <div class="float-row" id="float-row">
+    <div class="cluster">
+      <span class="cluster-label" data-i18n="deckClass">职业</span>
+      <select id="class-select" class="ctrl-select" aria-label="职业" title="选择职业"></select>
+      <select id="asc-select" class="ctrl-select" aria-label="升华" title="选择升华"></select>
+      <button type="button" id="btn-jump-asc" class="btn btn-solid" title="前往升华树（快捷键 A）">升华</button>
+    </div>
+
+    <div class="cluster">
+      <span class="cluster-label" data-i18n="deckWeapon">武器组</span>
+      <div class="weapon-set" id="weapon-set-group" role="group" aria-label="武器组加点">
+        <button type="button" class="ws-btn active" data-ws="0" title="共享天赋点（Alt+0）">共享</button>
+        <button type="button" class="ws-btn ws1" data-ws="1" title="武器组 1（Alt+1）"><i></i><span data-i18n="ws1">组1</span><b id="ws1-btn-count">0</b></button>
+        <button type="button" class="ws-btn ws2" data-ws="2" title="武器组 2（Alt+2）"><i></i><span data-i18n="ws2">组2</span><b id="ws2-btn-count">0</b></button>
+      </div>
+      <button type="button" id="btn-clear-ws" class="btn" title="清空当前武器组" data-i18n="clearWs">清组</button>
+    </div>
+  </div>
+
+  <!-- 左下：显示开关 + 清空 -->
+  <div class="flag-bar" id="flag-bar">
+    <span class="cluster-label" data-i18n="deckFlags">显示</span>
+    <label class="tog" title="显示珠宝插槽编号"><input type="checkbox" id="flag-sockets"><i></i><span data-i18n="showSockets">孔位</span></label>
+    <label class="tog" title="显示基石节点"><input type="checkbox" id="flag-keystones"><i></i><span data-i18n="showKeystones">基石</span></label>
+    <label class="tog" title="高亮所有小点"><input type="checkbox" id="flag-smalls"><i></i><span data-i18n="showSmalls">小点</span></label>
+    <span class="baryanic-wrap">
+      <label class="tog" title="巴雅地脉使非传奇失落时空珠宝半径 +40%"><input type="checkbox" id="flag-baryanic"><i></i><span data-i18n="baryanic">地脉 +40%</span></label>
+      <div class="baryanic-tip" id="baryanic-tip">
+        1.0 官方补丁所有范围珠宝半径统一降低 30%（小 700 / 中 805 / 大 910 / 超大 1050，世界坐标 ×1.2）。瓦拉什塔门徒「巴雅地脉」使非传奇失落时空珠宝半径 +40%，开启后为 980 / 1127 / 1274 / 1470；不影响受控蜕变环形与从无到有。
+      </div>
+    </span>
+    <span class="flag-divider"></span>
+    <button type="button" id="btn-clear-alloc" class="btn" disabled data-i18n="clearAlloc">清空加点</button>
+    <button type="button" id="btn-clear-jewels" class="btn" disabled data-i18n="clearJewels">清空珠宝</button>
+  </div>
+
+  <!-- 右下：缩放工具簇 -->
+  <div class="fab" id="map-zoom" role="group" aria-label="缩放控制">
+    <button type="button" id="zoom-fit" class="fbtn" title="适应全图">⤢</button>
+    <button type="button" id="zoom-in" class="fbtn" title="放大">＋</button>
+    <output id="zoom-level" class="pct">100%</output>
+    <button type="button" id="zoom-out" class="fbtn" title="缩小">−</button>
+  </div>
+
+  <!-- 统一配色卡（默认收起） -->
+  <aside class="theme-card" id="theme-card">
+    <button type="button" class="tc-head" id="theme-toggle" aria-expanded="false">
+      <span class="tc-dot"></span>
+      <span data-i18n="themeTitle">统一配色</span>
+      <i class="tc-chev">▾</i>
+    </button>
+    <div class="tc-body" id="theme-body" hidden>
+      <div class="tc-row"><label>页面背景</label><input type="color" id="th-bg"><code id="th-bg-v"></code></div>
+      <div class="tc-row"><label>控件底色</label><input type="color" id="th-surface"><code id="th-surface-v"></code></div>
+      <div class="tc-row"><label>文字颜色</label><input type="color" id="th-ink"><code id="th-ink-v"></code></div>
+      <div class="tc-row"><label>主强调色</label><input type="color" id="th-accent"><code id="th-accent-v"></code></div>
+      <div class="tc-row"><label>次强调色</label><input type="color" id="th-accent2"><code id="th-accent2-v"></code></div>
+      <div class="tc-presets" id="th-presets"></div>
+      <button type="button" class="tc-reset" id="th-reset">恢复默认配色</button>
+    </div>
+  </aside>
 
   <!-- Left Panel: Builds & Share -->
   <aside class="surface left-panel" id="left-panel" aria-label="方案与分享">
@@ -94,6 +163,11 @@
       <h2 id="sidebar-title">珠宝与属性</h2>
       <button type="button" id="btn-toggle-sidebar" class="icon-btn" title="折叠/展开面板">»</button>
     </div>
+    <div class="mini-metrics">
+      <span><em data-i18n="fromNothing">从无到有</em><b id="m-fn">0</b></span>
+      <span><em data-i18n="covered">覆盖核心</em><b id="m-cov">0</b></span>
+      <span><em data-i18n="overlaps">重叠</em><b id="m-ov">0</b></span>
+    </div>
     <div class="sidebar-tabs" role="tablist">
       <button type="button" class="active" data-tab="jewels" data-i18n="tabJewels">珠宝模拟</button>
       <button type="button" data-tab="stats" data-i18n="tabStats">属性汇总</button>
@@ -151,74 +225,6 @@
       </div>
     </div>
   </aside>
-
-  <!-- Console deck: every control lives here -->
-  <footer class="surface control-deck" id="control-deck">
-    <div class="deck-block deck-loadout">
-      <span class="deck-label" data-i18n="deckClass">职业</span>
-      <div class="deck-row">
-        <select id="class-select" class="ctrl-select" aria-label="职业" title="选择职业"></select>
-        <select id="asc-select" class="ctrl-select" aria-label="升华" title="选择升华"></select>
-        <button type="button" id="btn-jump-asc" class="btn btn-acid" title="前往升华树（快捷键 A）">升华</button>
-      </div>
-    </div>
-
-    <div class="deck-block deck-weapon">
-      <span class="deck-label" data-i18n="deckWeapon">武器组</span>
-      <div class="deck-row">
-        <div class="weapon-set" id="weapon-set-group" role="group" aria-label="武器组加点">
-          <button type="button" class="ws-btn active" data-ws="0" title="共享天赋点（Alt+0）">共享</button>
-          <button type="button" class="ws-btn ws1" data-ws="1" title="武器组 1，红色（Alt+1）"><span data-i18n="ws1">组1</span><b id="ws1-btn-count">0</b></button>
-          <button type="button" class="ws-btn ws2" data-ws="2" title="武器组 2，绿色（Alt+2）"><span data-i18n="ws2">组2</span><b id="ws2-btn-count">0</b></button>
-        </div>
-        <button type="button" id="btn-clear-ws" class="btn btn-ghost" title="清空当前武器组" data-i18n="clearWs">清组</button>
-      </div>
-    </div>
-
-    <div class="deck-block deck-search">
-      <span class="deck-label" data-i18n="deckSearch">检索</span>
-      <div class="deck-row">
-        <div class="search-wrap">
-          <input id="search-input" class="search-input" type="text" placeholder="天赋 / 词缀，回车跳转" autocomplete="off">
-          <span id="search-count" class="search-count" hidden></span>
-          <button type="button" id="search-clear" class="search-clear" title="清除搜索" hidden>×</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="deck-block deck-flags">
-      <span class="deck-label" data-i18n="deckFlags">显示</span>
-      <div class="deck-row">
-        <label class="check-pill" title="显示珠宝插槽编号"><input type="checkbox" id="flag-sockets"><span data-i18n="showSockets">孔位</span></label>
-        <label class="check-pill" title="显示基石节点"><input type="checkbox" id="flag-keystones"><span data-i18n="showKeystones">基石</span></label>
-        <label class="check-pill" title="高亮所有小点"><input type="checkbox" id="flag-smalls"><span data-i18n="showSmalls">小点</span></label>
-        <span class="baryanic-wrap">
-          <label class="check-pill" title="巴雅地脉使非传奇失落时空珠宝半径 +40%"><input type="checkbox" id="flag-baryanic"><span data-i18n="baryanic">地脉 +40%</span></label>
-          <div class="baryanic-tip" id="baryanic-tip">
-            1.0 官方补丁所有范围珠宝半径统一降低 30%（小 700 / 中 805 / 大 910 / 超大 1050，世界坐标 ×1.2）。瓦拉什塔门徒「巴雅地脉」使非传奇失落时空珠宝半径 +40%，开启后为 980 / 1127 / 1274 / 1470；不影响受控蜕变环形与从无到有。
-          </div>
-        </span>
-      </div>
-    </div>
-
-    <div class="deck-block deck-actions">
-      <span class="deck-label" data-i18n="deckActions">操作</span>
-      <div class="deck-row">
-        <button type="button" id="btn-clear-alloc" class="btn btn-ghost" disabled data-i18n="clearAlloc">清空加点</button>
-        <button type="button" id="btn-clear-jewels" class="btn btn-ghost" disabled data-i18n="clearJewels">清空珠宝</button>
-      </div>
-    </div>
-
-    <div class="deck-block deck-zoom" id="map-zoom">
-      <span class="deck-label" data-i18n="deckView">视图</span>
-      <div class="deck-row">
-        <button type="button" id="zoom-out" class="btn btn-square" title="缩小">−</button>
-        <output id="zoom-level" class="mono">100%</output>
-        <button type="button" id="zoom-in" class="btn btn-square" title="放大">+</button>
-        <button type="button" id="zoom-fit" class="btn btn-ghost" data-i18n="fitView">适应</button>
-      </div>
-    </div>
-  </footer>
 
   <!-- Anchored Node Popover -->
   <section id="node-popover" class="surface node-popover" role="dialog" hidden>
