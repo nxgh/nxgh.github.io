@@ -62,7 +62,7 @@
       emptyAlloc: '点击任意天赋节点自动沿最短路径分配；再次点击取消并级联回退。',
       emptySaved: '点击上方「保存」即可本地保存当前职业、升华、加点与珠宝模拟，可随时新建和切换多个方案。',
       baryanicTip: '1.0 官方补丁所有范围珠宝半径统一降低 30%（小 700 / 中 805 / 大 910 / 超大 1050，世界坐标 ×1.2）。瓦拉什塔门徒「巴雅地脉」使非传奇失落时空珠宝半径 +40%，开启后为 980 / 1127 / 1274 / 1470；不影响受控蜕变环形与从无到有。',
-      kindMap: { keystone: '基石', notable: '核心', small: '小点', socket: '珠宝孔', asc_start: '升华起点', class_start: '职业起点' },
+      kindMap: { keystone: '基石', notable: '核心', small: '小点', socket: '珠宝孔', mastery: '专精', asc_start: '升华起点', class_start: '职业起点' },
     },
     en: {
       title: 'PoE2 1.0 Tree Planner',
@@ -1466,11 +1466,11 @@
         const en = sEn[i], zh = sZh[i];
         const row = document.createElement('div');
         if (state.lang === 'en') {
-          row.innerHTML = `<div class="tt-stat-only">${esc(en)}</div>`;
+          row.innerHTML = `<div class="tt-stat-only">${esc(plainText(en))}</div>`;
         } else if (state.lang === 'zh') {
-          row.innerHTML = `<div class="tt-stat-only">${esc(zh || en)}</div>`;
+          row.innerHTML = `<div class="tt-stat-only">${esc(plainText(zh || en))}</div>`;
         } else {
-          if (zh && zh !== en) row.innerHTML = `<div class="tt-stat-zh">${esc(zh)}</div><div class="tt-stat-en">${esc(en)}</div>`;
+          if (zh && zh !== en) row.innerHTML = `<div class="tt-stat-zh">${esc(plainText(zh))}</div><div class="tt-stat-en">${esc(plainText(en))}</div>`;
           else row.innerHTML = `<div class="tt-stat-only">${esc(en)}</div>`;
         }
         statsEl.appendChild(row);
@@ -1479,8 +1479,9 @@
     statsEl.hidden = statsEl.children.length === 0;
 
     const flvEl = document.getElementById('tt-flavour');
-    flvEl.textContent = n.flv || '';
-    flvEl.hidden = !n.flv;
+    const flvText = state.lang === 'zh' ? (n.flvZh || '') : (n.flv || n.flvZh || '');
+    flvEl.textContent = flvText;
+    flvEl.hidden = !flvText;
 
     // Jewel coverage sources
     const srcEl = document.getElementById('tt-sources');
@@ -2345,6 +2346,13 @@
 
   function esc(s) {
     return String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+
+  // 中文词库可能残留 [Key|显示文本] 标记，展示前统一收敛成纯文本
+  const MARKUP_RE = /\[([^\]|]+)(?:\|([^\]]+))?\]/g;
+  function plainText(s) {
+    const text = String(s == null ? '' : s);
+    return text.indexOf('[') === -1 ? text : text.replace(MARKUP_RE, (_, key, display) => display || key);
   }
 
   // Event Wiring
