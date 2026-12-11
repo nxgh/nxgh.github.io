@@ -58,6 +58,10 @@
       sidebarTitle: '珠宝与属性',
       leftPanelTitle: '方案与分享',
       shortcutTitle: '快捷键与操作说明 ▾',
+      deckClass: '职业', deckWeapon: '武器组', deckSearch: '检索',
+      ws1: '组1', ws2: '组2', clearWs: '清组',
+      deckFlags: '显示', deckActions: '操作', deckView: '视图',
+      sharePh: '点击「导出并复制」生成构筑代码，或粘贴代码后点击「导入代码」',
       emptyJewels: '点击任意珠宝孔（青环）配置失落时空/受控蜕变范围，或点击任意基石（金菱）开启「从无到有」。',
       emptyAlloc: '点击任意天赋节点自动沿最短路径分配；再次点击取消并级联回退。',
       emptySaved: '点击上方「保存」即可本地保存当前职业、升华、加点与珠宝模拟，可随时新建和切换多个方案。',
@@ -83,6 +87,10 @@
       sidebarTitle: 'Jewels & Stats',
       leftPanelTitle: 'Builds & Share',
       shortcutTitle: 'Shortcuts & Controls ▾',
+      deckClass: 'Class', deckWeapon: 'Weapon Set', deckSearch: 'Search',
+      ws1: 'WS1', ws2: 'WS2', clearWs: 'Clear',
+      deckFlags: 'Display', deckActions: 'Actions', deckView: 'View',
+      sharePh: 'Click "Export & Copy" to generate a build code, or paste one and hit "Import Code"',
       emptyJewels: 'Click any Jewel Socket (cyan ring) for radius/ring jewels, or any Keystone (gold diamond) for From Nothing.',
       emptyAlloc: 'Click any passive to auto-allocate the shortest path; click again to refund with cascade.',
       emptySaved: 'Click "Save" above to store your class, ascendancy, passives, and jewel setup locally.',
@@ -741,21 +749,27 @@
     requestDraw();
   }
 
+  function deckHeight() {
+    const deck = document.getElementById('control-deck');
+    return deck ? deck.getBoundingClientRect().height : 0;
+  }
+
   function syncLeftPanelTop() {
     const hud = document.getElementById('map-hud');
     const lp = document.getElementById('left-panel');
     if (!hud || !lp) return;
     const topPx = Math.round(hud.getBoundingClientRect().bottom + 10);
     lp.style.top = topPx + 'px';
-    lp.style.maxHeight = `calc(100vh - ${topPx + 60}px)`;
+    lp.style.maxHeight = `calc(100vh - ${topPx + deckHeight() + 28}px)`;
   }
 
   function layoutOffsets() {
     const lp = document.getElementById('left-panel');
     const padLeft = (lp && !lp.classList.contains('collapsed')) ? (lp.getBoundingClientRect().width + 20) : 52;
     const padRight = document.body.classList.contains('sidebar-collapsed') ? 52 : 312;
-    const hudH = (document.getElementById('map-hud')?.getBoundingClientRect().height || 76) + 18;
-    return { padLeft, padRight, hudH };
+    const topPad = (document.getElementById('map-hud')?.getBoundingClientRect().height || 120) + 18;
+    const botPad = deckHeight() + 16;
+    return { padLeft, padRight, topPad, botPad, hudH: topPad };
   }
 
   function fitMainTree(animate = false) {
@@ -765,12 +779,12 @@
     const b = DATA.bounds;
     const bw = b.maxX - b.minX;
     const bh = b.maxY - b.minY;
-    const { padLeft, padRight, hudH } = layoutOffsets();
+    const { padLeft, padRight, topPad, botPad } = layoutOffsets();
     const availW = Math.max(360, camera.w - padLeft - padRight - 24);
-    const availH = Math.max(300, camera.h - hudH - 28);
+    const availH = Math.max(300, camera.h - topPad - botPad - 8);
     const sc = Math.min(availW / bw, availH / bh) * 0.96;
     const cx = (b.minX + b.maxX) / 2 + ((padRight - padLeft) / 2) / sc;
-    const cy = (b.minY + b.maxY) / 2 - (hudH / 2) / sc;
+    const cy = (b.minY + b.maxY) / 2 - ((topPad - botPad) / 2) / sc;
     if (animate) animateCameraTo(cx, cy, sc);
     else { camera.x = cx; camera.y = cy; camera.scale = sc; updateZoomLabel(); requestDraw(); }
   }
@@ -781,11 +795,11 @@
     state.viewingAsc = true;
     updateJumpAscBtn();
     syncLeftPanelTop();
-    const { padLeft, padRight, hudH } = layoutOffsets();
+    const { padLeft, padRight, topPad, botPad } = layoutOffsets();
     const availW = Math.max(360, camera.w - padLeft - padRight - 36);
-    const availH = Math.max(300, camera.h - (hudH + 28) - 36);
+    const availH = Math.max(300, camera.h - topPad - botPad - 36);
     const sc = Math.min(0.22, Math.max(0.08, Math.min(availW / (asc.radius * 2.25), availH / (asc.radius * 2.35))));
-    animateCameraTo(asc.cx + ((padRight - padLeft) / 2) / sc, asc.cy - ((hudH + 24) / 2) / sc, sc);
+    animateCameraTo(asc.cx + ((padRight - padLeft) / 2) / sc, asc.cy - ((topPad - botPad) / 2) / sc, sc);
   }
 
   function panToNode(node, targetScale) {
@@ -1917,6 +1931,8 @@
     document.getElementById('app-title').textContent = t.title;
     document.getElementById('sidebar-title').textContent = t.sidebarTitle;
     document.getElementById('search-input').placeholder = t.searchPh;
+    const shareBox = document.getElementById('share-code');
+    if (shareBox) shareBox.placeholder = t.sharePh || '';
     document.getElementById('baryanic-tip').textContent = t.baryanicTip;
     document.querySelectorAll('[data-i18n]').forEach((el) => {
       const k = el.getAttribute('data-i18n');
