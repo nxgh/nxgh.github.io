@@ -12,8 +12,7 @@
 (function () {
   try {
     var saved = JSON.parse(localStorage.getItem('poe2-story-settings-v1') || '{}') || {};
-    var light = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
-    var theme = (saved.theme === 'light' || saved.theme === 'dark') ? saved.theme : (light ? 'light' : 'dark');
+    var theme = (saved.theme === 'light' || saved.theme === 'dark') ? saved.theme : 'dark';
     document.documentElement.setAttribute('data-theme', theme);
   } catch (e) {
     document.documentElement.setAttribute('data-theme', 'dark');
