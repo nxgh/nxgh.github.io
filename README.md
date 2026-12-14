@@ -2,7 +2,7 @@
 
 按章节整理 POE2 主线流程，支持地图节点、奖励、赛季内容、详细步骤、简繁切换、搜索筛选与本地进度。
 
-在线访问：<https://nxgh.github.io/>
+在线访问：<https://nxgh.github.io/poe2-story/>（原根路径 <https://nxgh.github.io/> 仍保留）
 
 ## 技术栈
 
