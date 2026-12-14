@@ -3,7 +3,8 @@ export const CHAPTER_LABEL = {
   act2: { CN: "第二章", TW: "第二章" },
   act3: { CN: "第三章", TW: "第三章" },
   act4: { CN: "第四章", TW: "第四章" },
-  interval: { CN: "间歇", TW: "間歇" },
+  act5: { CN: "第五章", TW: "第五章" },
+  act6: { CN: "第六章", TW: "第六章" },
 };
 
 export const CHAPTER_META = {
@@ -11,7 +12,8 @@ export const CHAPTER_META = {
   act2: { en: "ACT II", roman: "II" },
   act3: { en: "ACT III", roman: "III" },
   act4: { en: "ACT IV", roman: "IV" },
-  interval: { en: "INTERLUDE", roman: "✦" },
+  act5: { en: "ACT V", roman: "V" },
+  act6: { en: "ACT VI", roman: "VI" },
 };
 
 export const FILTERS = [
@@ -33,7 +35,7 @@ export const I18N = {
     langAria: "切换简繁中文",
     themeToLight: "切换到亮色主题",
     themeToDark: "切换到暗色主题",
-    heroKicker: "全流程速览 · ACT I — INTERLUDE",
+    heroKicker: "全流程速览 · ACT I — ACT VI",
     heroTitleA: "从污流河畔，",
     heroTitleB: "到异界之门",
     heroLead:
@@ -114,7 +116,7 @@ export const I18N = {
     langAria: "切換簡繁中文",
     themeToLight: "切換至亮色主題",
     themeToDark: "切換至暗色主題",
-    heroKicker: "全流程速覽 · ACT I — INTERLUDE",
+    heroKicker: "全流程速覽 · ACT I — ACT VI",
     heroTitleA: "從河岸，",
     heroTitleB: "到異界之門",
     heroLead:

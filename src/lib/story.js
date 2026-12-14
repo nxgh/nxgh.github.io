@@ -98,6 +98,7 @@ export function getRewards(node, lang) {
 }
 
 export function rewardKind(text) {
+  if (/武器组|武器組/.test(text)) return "talent";
   if (/天赋|天賦/.test(text)) return "talent";
   if (/精魂/.test(text)) return "spirit";
   if (/宝石|寶石/.test(text)) return "gem";

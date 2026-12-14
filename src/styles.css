@@ -47,7 +47,8 @@
   --act2: #c9a05e;
   --act3: #8aa978;
   --act4: #b87d6a;
-  --interval: #9d8fb5;
+  --act5: #9d8fb5;
+  --act6: #7f9bb5;
 
   --k-talent: #e4c78c;
   --k-life: #d99e8f;
@@ -106,7 +107,8 @@ html[data-theme="light"] {
   --act2: #8a6420;
   --act3: #4f6f42;
   --act4: #8a4f3e;
-  --interval: #5f5080;
+  --act5: #5f5080;
+  --act6: #3f5a73;
 
   --k-talent: #8a6420;
   --k-life: #9a5040;
@@ -124,7 +126,8 @@ html[data-theme="light"] {
 [data-key="act2"] { --accent: var(--act2); }
 [data-key="act3"] { --accent: var(--act3); }
 [data-key="act4"] { --accent: var(--act4); }
-[data-key="interval"] { --accent: var(--interval); }
+[data-key="act5"] { --accent: var(--act5); }
+[data-key="act6"] { --accent: var(--act6); }
 
 /* ---------- 基础 ---------- */
 *, *::before, *::after { box-sizing: border-box; }
@@ -834,6 +837,15 @@ html[data-theme="light"] .icon-moon { display: none; }
   color: var(--text);
 }
 .map-alt { color: var(--text-mute); font-size: 11.5px; letter-spacing: 0.02em; }
+.map-level {
+  padding: 1px 6px;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  border-radius: 4px;
+  color: color-mix(in srgb, var(--accent) 78%, var(--text));
+  font: 600 10px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
 .badges { display: flex; flex-wrap: wrap; gap: 5px; margin-left: auto; min-width: 0; }
 .badges:empty { display: none; }
 .badge {

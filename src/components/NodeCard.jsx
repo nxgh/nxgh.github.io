@@ -55,6 +55,7 @@ export default function NodeCard({ node, order, lang, t, query, done, showSteps,
               <Highlight text={alt} query={query} />
             </span>
           ) : null}
+          {node.level ? <span className="map-level">Lv {node.level}</span> : null}
           <div className="badges">
             {rewards.map((reward) => (
               <span className={"badge kind-" + rewardKind(reward)} key={reward}>
