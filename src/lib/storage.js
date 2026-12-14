@@ -1,10 +1,6 @@
 export const SETTINGS_KEY = "poe2-story-settings-v1";
 export const PROGRESS_KEY = "poe2-story-progress-v1";
 
-export function prefersLight() {
-  return !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches);
-}
-
 export function loadSettings() {
   try {
     return JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}") || {};
